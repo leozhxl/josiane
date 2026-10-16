@@ -122,7 +122,7 @@
 
   function renderProduto(p) {
     /* título e breadcrumb */
-    document.title = p.nome + ' — ALL.ECOM';
+    document.title = p.nome + ' — Josiane Vargas Delfino';
     document.getElementById('bc-nome').textContent      = p.nome;
     document.getElementById('bc-categoria').textContent = p.categoria || 'Produtos';
     document.getElementById('prd-nome').textContent     = p.nome;
