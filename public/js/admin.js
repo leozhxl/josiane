@@ -135,13 +135,6 @@
     loginMsg('Sua sessão expirou. Entre novamente.', '#f59e0b');
   }
 
-  /* fluxo de retorno do OAuth do Mercado Livre (aberto em popup) */
-  var qs = new URLSearchParams(location.search);
-  if (qs.get('ml') && window.opener) {
-    try { window.opener.postMessage({ ml: qs.get('ml') }, location.origin); } catch (e) {}
-    window.close();
-  }
-
   if (getAdminToken()) {
     api('GET', '/auth/admin/me').then(function (d) { showPanel(d.user); }).catch(function () {});
   }
@@ -175,11 +168,9 @@
     $('busca-produtos').addEventListener('input', function () { var v = this.value; clearTimeout(tBusca); tBusca = setTimeout(function () { renderProdutos(v); }, 250); });
 
     initFormsConfig();
-    initMercadoLivreConfig();
     initProdutoModal();
     initConfirmarModal();
     initAnuncios();
-    initImportarML();
     initCrm();
 
     /* fecha modais clicando fora ou com ESC */
@@ -517,11 +508,6 @@
   /* ── Tabela "Produtos Mais Vendidos" ── */
   var _bspTodos = [], _bspFiltrado = [], _bspSort = 'vendas', _bspFiltro = 'todos', _bspPagina = 1, _bspPorPag = 8;
 
-  function proxySrc(src) {
-    if (!src) return '';
-    return src.indexOf('mlstatic.com') !== -1 ? '/api/ml/img?url=' + encodeURIComponent(src) : src;
-  }
-
   function precoFinal(p) {
     var preco = num(p.preco), desc = num(p.desconto);
     return desc > 0 ? preco * (1 - desc / 100) : preco;
@@ -555,7 +541,7 @@
       tbody.innerHTML = '<tr><td colspan="8" class="bsp-loading"><i class="ti ti-search-off"></i> Nenhum produto encontrado.</td></tr>';
     } else {
       tbody.innerHTML = pagina.map(function (p) {
-        var img  = proxySrc(p.fotos && p.fotos[0] ? p.fotos[0] : (p.imagem || ''));
+        var img  = p.fotos && p.fotos[0] ? p.fotos[0] : (p.imagem || '');
         var nome = p.titulo || p.nome || 'Produto';
         var est  = parseInt(p.estoque, 10) || 0;
         var st   = statusInfo(est);
@@ -938,7 +924,7 @@
     var grid = $('anuncio-fotos-grid');
     if (_anuncioFotos.length === 0) { grid.innerHTML = '<div class="anuncio-fotos-empty"><i class="ti ti-photo-off"></i> Nenhuma foto adicionada ainda</div>'; return; }
     grid.innerHTML = _anuncioFotos.map(function (src, i) {
-      return '<div class="anuncio-foto-thumb"><img src="' + esc(proxySrc(src)) + '" alt="foto ' + (i + 1) + '">' +
+      return '<div class="anuncio-foto-thumb"><img src="' + esc(src) + '" alt="foto ' + (i + 1) + '">' +
         (i === 0 ? '<div class="foto-capa-label">Capa</div>' : '<button class="anuncio-foto-capa" data-capa="' + i + '" title="Usar como capa" style="position:absolute;left:4px;bottom:4px;font-size:10px;border:none;border-radius:4px;padding:2px 5px;cursor:pointer;background:rgba(0,0,0,.6);color:#fff">Capa</button>') +
         '<button class="anuncio-foto-del" data-fi="' + i + '" title="Remover">×</button></div>';
     }).join('');
@@ -972,7 +958,7 @@
     statusEl.style.cssText = 'display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;background:' + s.bg + ';color:' + s.color;
 
     $('prev-img').innerHTML = _anuncioFotos.length > 0
-      ? '<img src="' + esc(proxySrc(_anuncioFotos[0])) + '" style="width:100%;height:100%;object-fit:cover;display:block">'
+      ? '<img src="' + esc(_anuncioFotos[0]) + '" style="width:100%;height:100%;object-fit:cover;display:block">'
       : '<i class="ti ti-photo" style="font-size:40px;color:#ccc"></i>';
   }
 
@@ -987,7 +973,7 @@
       grid.innerHTML = anuncios.map(function (a, i) {
         var preco = num(a.preco), desc = parseInt(a.desconto, 10) || 0;
         var imgHtml = a.fotos && a.fotos.length > 0
-          ? '<img class="anuncio-card-img" src="' + esc(proxySrc(a.fotos[0])) + '" alt="">'
+          ? '<img class="anuncio-card-img" src="' + esc(a.fotos[0]) + '" alt="">'
           : '<div class="anuncio-card-img-placeholder"><i class="ti ti-photo"></i></div>';
         return '<div class="anuncio-card" data-id="' + esc(a.id) + '"' + (filtro ? '' : ' draggable="true"') + '>' +
           (filtro ? '' : '<div class="anuncio-card-pos"><i class="ti ti-grip-vertical"></i> <span>' + (i + 1) + 'º</span></div>') + imgHtml +
@@ -1104,144 +1090,8 @@
   }
 
   /* ══════════════════════════════════════════════
-     IMPORTAR DO MERCADO LIVRE
-  ══════════════════════════════════════════════ */
-  var _mlOffset = 0, _mlQuery = '';
-
-  function initImportarML() {
-    $('btn-importar-ml').addEventListener('click', function () {
-      $('modal-importar-ml').style.display = 'flex';
-      _mlOffset = 0; _mlQuery = '';
-      $('ml-busca-input').value = '';
-      buscarItensML();
-    });
-    $('btn-fechar-importar-ml').addEventListener('click', function () { $('modal-importar-ml').style.display = 'none'; });
-    $('btn-ml-buscar').addEventListener('click', function () { _mlQuery = $('ml-busca-input').value.trim(); _mlOffset = 0; buscarItensML(); });
-    $('ml-busca-input').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { _mlQuery = this.value.trim(); _mlOffset = 0; buscarItensML(); }
-    });
-  }
-
-  function buscarItensML() {
-    var lista = $('ml-itens-lista'), vazio = $('ml-itens-vazio'), erro = $('ml-itens-erro'), pag = $('ml-paginacao');
-    lista.innerHTML = '<p style="text-align:center;color:#999;padding:24px"><i class="ti ti-loader"></i> Carregando...</p>';
-    vazio.style.display = 'none'; erro.style.display = 'none'; pag.innerHTML = '';
-
-    var url = '/ml/meus-anuncios?offset=' + _mlOffset + (_mlQuery ? '&q=' + encodeURIComponent(_mlQuery) : '');
-    api('GET', url).then(function (data) {
-      var itens = data.itens || [];
-      lista.innerHTML = '';
-      if (itens.length === 0) { vazio.style.display = 'block'; return; }
-
-      itens.forEach(function (item) {
-        var div = document.createElement('div');
-        div.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;background:#fff';
-        var imgSrc = item.fotos && item.fotos[0] ? proxySrc(item.fotos[0]) : '';
-        div.innerHTML =
-          (imgSrc ? '<img src="' + esc(imgSrc) + '" style="width:60px;height:60px;object-fit:contain;border-radius:6px;flex-shrink:0" onerror="this.style.display=\'none\'">' : '<div style="width:60px;height:60px;background:#f3f4f6;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center"><i class="ti ti-photo" style="color:#9ca3af"></i></div>') +
-          '<div style="flex:1;min-width:0">' +
-            '<div style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(item.titulo) + '</div>' +
-            '<div style="color:#6b7280;font-size:12px;margin-top:2px">' + fmtR(item.preco) + ' &bull; Estoque: ' + (item.estoque || 0) + '</div>' +
-            '<div style="color:#9ca3af;font-size:11px">' + esc(item.id) + '</div>' +
-          '</div>' +
-          '<button class="adm-btn adm-btn--primary" style="flex-shrink:0;font-size:12px" data-ml-importar="' + esc(item.id) + '"><i class="ti ti-download"></i> Importar</button>';
-        lista.appendChild(div);
-      });
-
-      var total = data.total || 0;
-      if (_mlOffset > 0) {
-        var prev = document.createElement('button');
-        prev.className = 'adm-btn'; prev.textContent = '← Anterior';
-        prev.addEventListener('click', function () { _mlOffset = Math.max(0, _mlOffset - 20); buscarItensML(); });
-        pag.appendChild(prev);
-      }
-      if (_mlOffset + 20 < total) {
-        var next = document.createElement('button');
-        next.className = 'adm-btn'; next.textContent = 'Próximo →';
-        next.addEventListener('click', function () { _mlOffset += 20; buscarItensML(); });
-        pag.appendChild(next);
-      }
-
-      lista.querySelectorAll('[data-ml-importar]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> Importando...';
-          api('POST', '/ml/importar', { mlId: btn.dataset.mlImportar })
-            .then(function () {
-              btn.innerHTML = '<i class="ti ti-check"></i> Importado!';
-              btn.style.background = '#16a34a';
-              renderAnuncios();
-            })
-            .catch(function (err) {
-              btn.disabled = false; btn.innerHTML = '<i class="ti ti-download"></i> Importar';
-              alert('Erro: ' + err.message);
-            });
-        });
-      });
-    }).catch(function (err) {
-      lista.innerHTML = '';
-      erro.textContent = err.message || 'Erro ao buscar anúncios do Mercado Livre. Verifique se a conta está conectada.';
-      erro.style.display = 'block';
-    });
-  }
-
-  /* ══════════════════════════════════════════════
      CONFIGURAÇÕES
   ══════════════════════════════════════════════ */
-  function initMercadoLivreConfig() {
-    var dot = $('ml-status-dot'), txt = $('ml-status-txt');
-    var btnConectar = $('btn-ml-conectar'), btnDesconectar = $('btn-ml-desconectar');
-    var checkTimer = null;
-
-    function verificarStatusML() {
-      return api('GET', '/ml/status').then(function (data) {
-        if (data.conectado) {
-          dot.style.background = '#16a34a';
-          txt.textContent = 'Conectado como: ' + data.usuario;
-          txt.style.color = '#16a34a';
-          btnConectar.style.display = 'none';
-          btnDesconectar.style.display = 'block';
-        } else {
-          dot.style.background = '#ef4444';
-          txt.textContent = 'Não conectado';
-          txt.style.color = '#6b7280';
-          btnConectar.style.display = 'block';
-          btnDesconectar.style.display = 'none';
-        }
-        return data.conectado;
-      }).catch(function () {
-        dot.style.background = '#f59e0b';
-        txt.textContent = 'Erro ao verificar conexão';
-      });
-    }
-
-    window.addEventListener('message', function (e) {
-      if (e.origin !== location.origin || !e.data || !e.data.ml) return;
-      clearInterval(checkTimer);
-      verificarStatusML();
-      if (e.data.ml === 'ok') showMsg('msg-ml', '✓ Conta conectada!', '#16a34a');
-      else showMsg('msg-ml', 'Não foi possível conectar. Tente novamente.', '#ef4444');
-    });
-
-    btnConectar.addEventListener('click', function () {
-      api('GET', '/ml/auth-url').then(function (data) {
-        window.open(data.url, 'ml_auth', 'width=700,height=650');
-        showMsg('msg-ml', 'Autorize no Mercado Livre e volte aqui.', '#2563eb');
-        clearInterval(checkTimer);
-        checkTimer = setInterval(function () {
-          verificarStatusML().then(function (ok) { if (ok) { clearInterval(checkTimer); showMsg('msg-ml', '✓ Conta conectada!', '#16a34a'); } });
-        }, 4000);
-        setTimeout(function () { clearInterval(checkTimer); }, 120000);
-      }).catch(function (err) { showMsg('msg-ml', err.message, '#ef4444'); });
-    });
-
-    btnDesconectar.addEventListener('click', function () {
-      if (!confirm('Desconectar a conta do Mercado Livre?')) return;
-      api('DELETE', '/ml/desconectar').then(function () { verificarStatusML(); showMsg('msg-ml', 'Conta desconectada.', '#6b7280'); }).catch(function (err) { showMsg('msg-ml', err.message, '#ef4444'); });
-    });
-
-    verificarStatusML();
-  }
-
   function initFormsConfig() {
     var form = $('form-loja');
     var CAMPOS = ['nomeLoja','cnpj','emailContato','telefone','whatsapp','endereco','freteGratis'];

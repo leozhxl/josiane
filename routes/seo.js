@@ -81,7 +81,6 @@ router.get('/robots.txt', (req, res) => {
     'Disallow: /api/',
     'Disallow: /admin',
     'Disallow: /checkout.html',
-    'Disallow: /pagamento-',
     '',
     `Sitemap: ${origem(req)}/sitemap.xml`,
     ''

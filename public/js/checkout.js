@@ -64,24 +64,8 @@
   }
 
   function atualizarTotal() {
-    var metodo    = document.querySelector('input[name="metodo_pag"]:checked');
-    var totalEl   = document.getElementById('resumo-total');
-    var descEl    = document.getElementById('resumo-desconto');
-    var linhaDesc = document.getElementById('linha-desconto');
-    var pixEcon   = document.getElementById('pix-economia');
-    var total     = cartSum();
-
-    if (metodo && metodo.value === 'pix') {
-      var desc = total * 0.05;
-      if (linhaDesc) linhaDesc.style.display = '';
-      if (descEl)    descEl.textContent = '- ' + fmt(desc);
-      if (totalEl)   totalEl.textContent = fmt(total * 0.95);
-      if (pixEcon)   pixEcon.textContent = fmt(desc);
-    } else {
-      if (linhaDesc) linhaDesc.style.display = 'none';
-      if (totalEl)   totalEl.textContent = fmt(total);
-      if (pixEcon)   pixEcon.textContent = fmt(total * 0.05);
-    }
+    var totalEl = document.getElementById('resumo-total');
+    if (totalEl) totalEl.textContent = fmt(cartSum());
   }
 
   /* ── ETAPAS ───────────────────────────────────── */
@@ -348,52 +332,9 @@
   if (btnIrEtapa4) {
     btnIrEtapa4.addEventListener('click', function () {
       abrirEtapa(4);
-      preencherParcelas();
       atualizarTotal();
     });
   }
-
-  /* ── ETAPA 4: PAGAMENTO ───────────────────────── */
-  document.querySelectorAll('input[name="metodo_pag"]').forEach(function (radio) {
-    radio.addEventListener('change', function () {
-      var form = document.getElementById('ck-cartao-form');
-      if (form) form.style.display = this.value === 'cartao' ? 'block' : 'none';
-      atualizarTotal();
-    });
-  });
-
-  function preencherParcelas() {
-    var sel = document.getElementById('cartao-parcelas');
-    if (!sel) return;
-    var total = cartSum();
-    sel.innerHTML = '';
-    for (var i = 1; i <= 10; i++) {
-      var opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = i + 'x de ' + fmt(total / i) + ' sem juros';
-      sel.appendChild(opt);
-    }
-  }
-
-  /* máscaras cartão */
-  var cnEl = document.getElementById('cartao-numero');
-  if (cnEl) cnEl.addEventListener('input', function () {
-    var v = this.value.replace(/\D/g, '').slice(0, 16);
-    this.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
-  });
-  var cvEl = document.getElementById('cartao-validade');
-  if (cvEl) cvEl.addEventListener('input', function () {
-    var v = this.value.replace(/\D/g, '').slice(0, 4);
-    this.value = v.length > 2 ? v.slice(0,2) + '/' + v.slice(2) : v;
-  });
-  var ccEl = document.getElementById('cartao-cpf');
-  if (ccEl) ccEl.addEventListener('input', function () {
-    var v = this.value.replace(/\D/g, '').slice(0, 11);
-    if (v.length > 9)      v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-    else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
-    else if (v.length > 3) v = v.replace(/(\d{3})(\d+)/, '$1.$2');
-    this.value = v;
-  });
 
   /* ── OBSERVAÇÕES ──────────────────────────────── */
   var btnObs = document.getElementById('btn-obs');
@@ -418,40 +359,18 @@
         return;
       }
       finalizarMsg.textContent = '';
-      var metodo  = document.querySelector('input[name="metodo_pag"]:checked');
       var total   = cartSum();
-      var isPix   = metodo && metodo.value === 'pix';
-      var totalFinal = isPix ? total * 0.95 : total;
       var obs     = document.getElementById('ck-obs-textarea').value.trim();
       var prodStr = cart.map(function (i) { return i.name + (i.qty > 1 ? ' x' + i.qty : ''); }).join(', ');
 
       btnFinalizar.disabled = true;
       btnFinalizar.textContent = 'Processando...';
 
-      var metodoStr = metodo ? metodo.value : 'loja';
-
-      if (metodoStr === 'loja' || metodoStr === 'boleto') {
-        api('POST', '/pedidos', { produtos: prodStr, total: totalFinal, obs: obs })
-          .then(function () {
-            sessionStorage.removeItem('allecom_checkout_cart');
-            toast('✓ Pedido realizado! Entraremos em contato.', '#16a34a');
-            setTimeout(function () { window.location.href = '/index.html'; }, 2000);
-          })
-          .catch(function (err) {
-            finalizarMsg.textContent = err.message;
-            btnFinalizar.disabled = false;
-            btnFinalizar.textContent = 'Finalizar pedido';
-          });
-        return;
-      }
-
-      /* Pix / Cartão → Mercado Pago */
-      var itens = cart.map(function (i) { return { nome: i.name, qty: i.qty, preco: isPix ? i.price * 0.95 : i.price }; });
-      api('POST', '/pedidos', { produtos: prodStr, total: totalFinal, obs: obs })
-        .then(function (ped) { return api('POST', '/pagamento/criar', { itens: itens, pedidoId: ped.id }); })
-        .then(function (pref) {
+      api('POST', '/pedidos', { produtos: prodStr, total: total, obs: obs })
+        .then(function () {
           sessionStorage.removeItem('allecom_checkout_cart');
-          window.location.href = pref.sandbox_init_point || pref.init_point;
+          toast('✓ Pedido realizado! Entraremos em contato.', '#16a34a');
+          setTimeout(function () { window.location.href = '/index.html'; }, 2000);
         })
         .catch(function (err) {
           finalizarMsg.textContent = err.message;

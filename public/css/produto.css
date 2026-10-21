@@ -286,27 +286,6 @@
 }
 .prd-lateral-parcelamento { font-size: 13px; color: #555; }
 .prd-lateral-parcelamento strong { color: #00a650; }
-.prd-pagamentos {
-  border-top: 1px solid #f0f0f0;
-  padding-top: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.prd-pagamentos > strong { font-size: 13px; color: #333; }
-
-/* banner Mercado Pago */
-.pgmt-mp-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #00a650;
-  color: #fff;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 13px;
-}
-.pgmt-mp-logo { height: 20px; filter: brightness(0) invert(1); }
 
 /* grupos */
 .pgmt-grupo { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; border-top: 1px solid #f0f0f0; }

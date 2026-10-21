@@ -23,8 +23,6 @@ app.use('/api/clientes',  require('./routes/clientes'));
 app.use('/api/anuncios',  require('./routes/anuncios'));
 app.use('/api/imagens',   require('./routes/imagens'));
 app.use('/api/config',    require('./routes/config'));
-app.use('/api/pagamento', require('./routes/pagamento'));
-app.use('/api/ml',        require('./routes/mercadolivre'));
 app.use('/api/enderecos', require('./routes/enderecos'));
 app.use('/api/leads',     require('./routes/leads'));
 app.use('/api/chamados',  require('./routes/chamados'));

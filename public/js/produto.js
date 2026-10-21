@@ -100,7 +100,7 @@
         var desc  = parseInt(a.desconto) || 0;
         var pf    = desc > 0 ? preco * (1 - desc / 100) : preco;
         var badge = desc > 0 ? '<span class="prod-badge-desc">-' + desc + '%</span>' : '';
-        var fotoSrc = (a.fotos && a.fotos.length > 0) ? proxySrc(a.fotos[0]) : null;
+        var fotoSrc = (a.fotos && a.fotos.length > 0) ? a.fotos[0] : null;
         var imgHtml = fotoSrc
           ? '<img src="' + fotoSrc + '" alt="' + a.titulo + '" onerror="this.style.display=\'none\'">'
           : '<i class="ti ti-photo" style="font-size:48px;color:#ddd"></i>';
@@ -240,11 +240,6 @@
     }).join('');
   }
 
-  function proxySrc(src) {
-    if (!src) return '';
-    return src.includes('mlstatic.com') ? '/api/ml/img?url=' + encodeURIComponent(src) : src;
-  }
-
   function renderFotos(fotos) {
     var fotoEl   = document.getElementById('prd-foto-principal');
     var fotoBox  = document.querySelector('.prd-img-box-v2');
@@ -254,7 +249,7 @@
       return;
     }
 
-    fotoEl.src = proxySrc(fotos[0]);
+    fotoEl.src = fotos[0];
   }
 
   /* ── TABS ────────────────────────────────────────────────── */
@@ -426,25 +421,8 @@
   if (btnSair) btnSair.addEventListener('click', function () { clearSessao(); closeModal('modal-conta-logada'); atualizarHeaderConta(); });
 
   /* ── MODAL PAGAMENTO ────────────────────────────────────── */
-  var btnPagarMP    = document.getElementById('btn-pagar-mp');
   var btnPagarLocal = document.getElementById('btn-pagar-local');
-  var pagMsg        = document.getElementById('pagamento-msg');
 
-  if (btnPagarMP) {
-    btnPagarMP.addEventListener('click', function () {
-      pagMsg.textContent = 'Preparando pagamento...'; pagMsg.style.color = '#555';
-      btnPagarMP.disabled = true;
-      var itens   = cart.map(function (i) { return { nome: i.name, qty: i.qty, preco: i.price }; });
-      var prodStr = cart.map(function (i) { return i.name + (i.qty > 1 ? ' x' + i.qty : ''); }).join(', ');
-      api('POST', '/pedidos', { produtos: prodStr, total: cartSum() })
-        .then(function (ped) { return api('POST', '/pagamento/criar', { itens: itens, pedidoId: ped.id }); })
-        .then(function (pref) {
-          cart = []; updateBadge(); closeModal('modal-pagamento');
-          window.location.href = pref.sandbox_init_point || pref.init_point;
-        })
-        .catch(function (err) { pagMsg.textContent = err.message; pagMsg.style.color = '#ef4444'; btnPagarMP.disabled = false; });
-    });
-  }
   if (btnPagarLocal) {
     btnPagarLocal.addEventListener('click', function () {
       var prodStr = cart.map(function (i) { return i.name + (i.qty > 1 ? ' x' + i.qty : ''); }).join(', ');

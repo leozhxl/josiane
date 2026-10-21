@@ -280,20 +280,9 @@ body {
 .ck-pag-opcao:hover { background: #f8f9ff; }
 .ck-pag-opcao input[type="radio"] { accent-color: #1c2d4f; width: 18px; height: 18px; flex-shrink: 0; }
 .ck-pag-icone { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.pix-icone { background: #e6faf8; border-radius: 50%; }
 .ck-pag-info { display: flex; flex-direction: column; gap: 3px; flex: 1; }
 .ck-pag-info strong { font-size: 15px; font-weight: 500; color: #111; }
 .ck-pag-sub { font-size: 13px; color: #666; }
-.ck-pag-destaque-inline { color: #00a650; font-weight: 600; }
-
-/* formulário cartão */
-.ck-cartao-form { background: #f8f9ff; border: 1px solid #dde0e7; border-top: none; border-radius: 0 0 8px 8px; padding: 18px; margin-bottom: 2px; }
-.ck-cartao-campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-.ck-cartao-campo label { font-size: 13px; font-weight: 600; color: #444; }
-.ck-cartao-campo input, .ck-cartao-campo select { padding: 11px 12px; border: 1.5px solid #cbd5e0; border-radius: 6px; font-size: 14px; outline: none; background: #fff; transition: border-color .2s; }
-.ck-cartao-campo input:focus, .ck-cartao-campo select:focus { border-color: #1c2d4f; }
-.ck-cartao-linha { display: flex; gap: 12px; }
-.ck-cartao-linha .ck-cartao-campo { flex: 1; }
 
 /* ═══════════════════════════════════
    COLUNA DIREITA — RESUMO
