@@ -235,9 +235,14 @@
     <!-- resumo do pedido -->
     <div class="ck-resumo-card" style="margin-top:12px">
       <h3 class="ck-resumo-titulo">Resumo do pedido</h3>
+      <div id="ck-promo"></div>
       <div class="ck-resumo-linha">
         <span>Subtotal</span>
         <span id="resumo-subtotal">R$ 0,00</span>
+      </div>
+      <div class="ck-resumo-linha" id="resumo-desconto-linha" style="display:none;color:#16a34a;font-weight:600">
+        <span id="resumo-desconto-label">Desconto</span>
+        <span id="resumo-desconto">− R$ 0,00</span>
       </div>
       <div class="ck-resumo-linha frete-linha">
         <span>Frete</span>
@@ -310,6 +315,7 @@
   <i class="ti ti-brand-whatsapp"></i>
 </a>
 
+<script src="js/promo.js"></script>
 <script src="js/checkout.js"></script>
 </body>
 </html>

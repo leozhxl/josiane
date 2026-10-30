@@ -73,6 +73,15 @@
         <i class="ti ti-shopping-bag"></i> Comprar
       </button>
 
+      <button class="prd-btn-add-carrinho" id="btn-add-carrinho">
+        <i class="ti ti-shopping-cart-plus"></i> Adicionar ao carrinho
+      </button>
+
+      <div class="prd-promo-box">
+        <span class="prd-promo-tag">BLACK NOVEMBER</span>
+        <p><strong>30% OFF</strong> na compra de 2 cursos à sua escolha. Adicione outro curso ao carrinho e o desconto é aplicado automaticamente.</p>
+      </div>
+
       <div class="prd-desc-v2" id="prd-descricao"></div>
     </div>
   </div>
@@ -146,13 +155,14 @@
 
 <!-- DRAWER CARRINHO (reutilizado do index) -->
 <div id="cart-drawer" class="cart-drawer">
-  <div class="cart-header">
-    <span>Meu Carrinho</span>
+  <div class="cart-drawer-header">
+    <h3><i class="ti ti-shopping-cart"></i> Meu Carrinho</h3>
     <button id="cart-close" aria-label="Fechar carrinho"><i class="ti ti-x"></i></button>
   </div>
   <div id="cart-list"></div>
-  <div class="cart-footer">
-    <div class="cart-total-row"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div>
+  <div class="cart-drawer-footer">
+    <div id="cart-promo"></div>
+    <div class="cart-drawer-total"><span>Total:</span><strong id="cart-total">R$ 0,00</strong></div>
     <button class="cart-checkout-btn">Finalizar Compra</button>
   </div>
 </div>
@@ -253,6 +263,7 @@
   <i class="ti ti-brand-whatsapp"></i><span>Suporte</span>
 </a>
 
+<script src="js/promo.js"></script>
 <script src="js/produto.js"></script>
 </body>
 </html>

@@ -1153,3 +1153,110 @@ ul{list-style:none}
   .hero-title{font-size:26px}
   .hero-btns{flex-direction:column}
 }
+
+/* ══ BLACK NOVEMBER — 30% OFF na compra de 2 cursos ══════════ */
+.faixa-black {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: #0d0d0d;
+  color: #f5f1e8;
+  padding: 14px 20px;
+  text-decoration: none;
+  border-bottom: 1px solid #c9992f;
+}
+.faixa-black-tag {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #c9992f;
+}
+.faixa-black-texto { font-size: 15px; letter-spacing: .3px; }
+.faixa-black-texto strong { color: #e8be5d; font-weight: 800; }
+.faixa-black-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(90deg, #a87b22, #e8be5d);
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 8px 18px;
+  border-radius: 999px;
+}
+@media (max-width: 640px) {
+  .faixa-black { gap: 8px; padding: 12px 16px; }
+  .faixa-black-texto { font-size: 13px; text-align: center; }
+}
+
+/* botão secundário na página do produto */
+.prd-btn-add-carrinho {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  color: #1a1a1a;
+  border: 2px solid #1a1a1a;
+  border-radius: 999px;
+  padding: 13px 32px;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .3px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  margin-bottom: 18px;
+}
+.prd-btn-add-carrinho:hover { background: #1a1a1a; color: #fff; }
+
+/* caixa da oferta na página do produto */
+.prd-promo-box {
+  background: #0d0d0d;
+  color: #f5f1e8;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 22px;
+}
+.prd-promo-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #c9992f;
+  margin-bottom: 6px;
+}
+.prd-promo-box p { font-size: 14px; line-height: 1.6; margin: 0; }
+.prd-promo-box strong { color: #e8be5d; }
+
+/* aviso da oferta no carrinho e no checkout */
+.promo-aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fdf6e3;
+  border: 1px dashed #c9992f;
+  color: #7a5c13;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.promo-aviso-ok {
+  background: #0d0d0d;
+  border-color: #c9992f;
+  color: #e8be5d;
+}
+.cart-desconto-linha {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 4px;
+}
+.cart-desconto-linha.desconto { color: #16a34a; font-weight: 700; }

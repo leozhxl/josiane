@@ -2,7 +2,16 @@
   var API = '/api';
   var qty = 1;
   var produto = null;
+  var CART_KEY = 'allecom_checkout_cart';
   var cart = [];
+
+  function carregarCart() {
+    try { cart = JSON.parse(sessionStorage.getItem(CART_KEY) || '[]'); } catch (e) { cart = []; }
+  }
+  function salvarCart() {
+    try { sessionStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  carregarCart();
 
   /* ── CONTADOR DE VISITAS (1 por sessão; alimenta o dashboard) ── */
   try {
@@ -276,9 +285,11 @@
     var list  = document.getElementById('cart-list');
     var total = document.getElementById('cart-total');
     if (!list) return;
+    var promoEl = document.getElementById('cart-promo');
     if (!cart.length) {
       list.innerHTML = '<p style="padding:20px;color:#888;text-align:center">Seu carrinho está vazio.</p>';
       if (total) total.textContent = 'R$ 0,00';
+      if (promoEl) promoEl.innerHTML = '';
       return;
     }
     list.innerHTML = cart.map(function (item, idx) {
@@ -293,20 +304,28 @@
         '<button class="cart-remove" data-idx="' + idx + '">×</button>' +
         '</div>';
     }).join('');
-    if (total) total.textContent = fmt(cartSum());
+    var r = window.PROMO.calc(cart);
+    if (total) total.textContent = fmt(r.total);
+    if (promoEl) {
+      promoEl.innerHTML = window.PROMO.aviso(r) +
+        (r.aplicada
+          ? '<div class="cart-desconto-linha"><span>Subtotal</span><span>' + fmt(r.subtotal) + '</span></div>' +
+            '<div class="cart-desconto-linha desconto"><span>Desconto ' + window.PROMO.config.percentual + '%</span><span>− ' + fmt(r.desconto) + '</span></div>'
+          : '');
+    }
 
     list.querySelectorAll('.cart-qty-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var idx = +this.dataset.idx, d = +this.dataset.d;
         cart[idx].qty += d;
         if (cart[idx].qty <= 0) cart.splice(idx, 1);
-        updateBadge(); renderCart();
+        salvarCart(); updateBadge(); renderCart();
       });
     });
     list.querySelectorAll('.cart-remove').forEach(function (btn) {
       btn.addEventListener('click', function () {
         cart.splice(+this.dataset.idx, 1);
-        updateBadge(); renderCart();
+        salvarCart(); updateBadge(); renderCart();
       });
     });
   }
@@ -326,7 +345,8 @@
     var precoFinal = produto.desconto > 0 ? produto.preco * (1 - produto.desconto / 100) : produto.preco;
     var existing   = cart.find(function (i) { return i.id === produto.id; });
     if (existing) { existing.qty += qty; }
-    else { cart.push({ id: produto.id, name: produto.nome, marca: produto.marca || '', price: precoFinal, qty: qty }); }
+    else { cart.push({ id: produto.id, name: produto.nome, marca: produto.marca || '', price: precoFinal, qty: qty, foto: (produto.fotos && produto.fotos[0]) || produto.foto || '' }); }
+    salvarCart();
     updateBadge();
   }
 
@@ -349,6 +369,16 @@
   }
 
   document.getElementById('btn-comprar-agora').addEventListener('click', handleComprar);
+
+  /* adicionar ao carrinho sem sair da página — permite juntar 2 cursos */
+  var btnAdd = document.getElementById('btn-add-carrinho');
+  if (btnAdd) {
+    btnAdd.addEventListener('click', function () {
+      if (!produto || produto.estoque === 0) return;
+      addToCart();
+      openCart();
+    });
+  }
 
   document.getElementById('cart-close').addEventListener('click', closeCart);
   document.querySelector('.cart-wrap').addEventListener('click', function (e) { e.preventDefault(); openCart(); });
@@ -426,7 +456,7 @@
   if (btnPagarLocal) {
     btnPagarLocal.addEventListener('click', function () {
       var prodStr = cart.map(function (i) { return i.name + (i.qty > 1 ? ' x' + i.qty : ''); }).join(', ');
-      api('POST', '/pedidos', { produtos: prodStr, total: cartSum() })
+      api('POST', '/pedidos', { produtos: prodStr, total: window.PROMO.calc(cart).total })
         .then(function () {
           cart = []; updateBadge(); closeModal('modal-pagamento');
           toast('✓ Pedido realizado! Entraremos em contato.', '#16a34a');

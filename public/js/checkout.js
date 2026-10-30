@@ -64,8 +64,20 @@
   }
 
   function atualizarTotal() {
-    var totalEl = document.getElementById('resumo-total');
-    if (totalEl) totalEl.textContent = fmt(cartSum());
+    var r         = window.PROMO.calc(cart);
+    var totalEl   = document.getElementById('resumo-total');
+    var subtotEl  = document.getElementById('resumo-subtotal');
+    var descLinha = document.getElementById('resumo-desconto-linha');
+    var descEl    = document.getElementById('resumo-desconto');
+    var descLabel = document.getElementById('resumo-desconto-label');
+    var promoEl   = document.getElementById('ck-promo');
+
+    if (subtotEl) subtotEl.textContent = fmt(r.subtotal);
+    if (totalEl)  totalEl.textContent  = fmt(r.total);
+    if (descLinha) descLinha.style.display = r.aplicada ? '' : 'none';
+    if (descEl)    descEl.textContent   = '− ' + fmt(r.desconto);
+    if (descLabel) descLabel.textContent = window.PROMO.config.nome + ' (' + window.PROMO.config.percentual + '%)';
+    if (promoEl)   promoEl.innerHTML    = window.PROMO.aviso(r);
   }
 
   /* ── ETAPAS ───────────────────────────────────── */
@@ -359,7 +371,7 @@
         return;
       }
       finalizarMsg.textContent = '';
-      var total   = cartSum();
+      var total   = window.PROMO.calc(cart).total;
       var obs     = document.getElementById('ck-obs-textarea').value.trim();
       var prodStr = cart.map(function (i) { return i.name + (i.qty > 1 ? ' x' + i.qty : ''); }).join(', ');
 
