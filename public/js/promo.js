@@ -3,7 +3,7 @@
    Para mudar o período, ajuste "inicio" e "fim".           */
 (function () {
   var PROMO = {
-    ativo: true,
+    ativo: false,
     nome: 'BLACK NOVEMBER',
     chamada: '30% OFF na compra de 2 cursos',
     minItens: 2,
